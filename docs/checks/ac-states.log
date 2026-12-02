@@ -1,0 +1,25 @@
+# 工单 2090 · tag / tag-picker 状态项实测记录
+# 生成时间：2026-12-02（本机时间）；运行环境：Windows 11 / Node 26.3 / 微信开发者工具 1.06 稳定版
+# 字段：AC | 状态项 | 期望值 | 实测值 | 证据
+# 用例来源：npx jest --ci --runInBand（10 suites / 63 tests all passed，exit 0，见 docs/test-output.txt）
+
+AC1-1 | 单选 | 单选组点另一值整体替换、再点已选项不取消、确定输出单元素数组 | tests/tag-picker.single.test.ts 6 条全通过（只保留一个值/整体替换/不可取消/max 恒为 1/单元素数组/不影响多选组） | tests/tag-picker.single.test.ts
+AC1-1s | 单选（演示） | 资源类别组内同时仅 1 项高亮为实心底色 | 载入回显示例后仅「路演厅」为绿底白字，其余 5 项浅底 | docs/evidence/04-picker-echo.png
+AC1-2 | 多选上限提示 | 默认 max=5；选满 5 后再选第 6 个返回 effect.type='limit'、文案「最多选择 5 个」、选择集不变 | tests/tag-picker.limit.test.ts 6 条全通过（默认上限 5/第 6 个被拦截且选择不变/自定义 max 复用同一文案/取消后可再选/跨组不影响/每次切换刷新确定值） | tests/tag-picker.limit.test.ts
+AC1-2s | 多选上限提示（演示） | 已选 5 项时点未选项弹出 toast「最多选择 5 个」 | 已选 5 项、计数显示「已选 5 项」，toast 文本为「最多选择 5 个」，change 载荷 industry 仍为 5 个值 | docs/evidence/06-limit-toast.png、docs/evidence/05-picker-selected5.png
+AC1-3 | 搜索过滤 | 按 label 包含匹配、trim、大小写不敏感、无命中显示空态、只影响展示不改选择、防抖 200ms | tests/tag-picker.search.test.ts 10 条全通过（中文包含/trim/大小写/空关键字全量/无命中空态/不改已选/保留选中态/200ms 防抖只触发一次/可取消与 flush/搜索期间仍可选） | tests/tag-picker.search.test.ts
+AC1-4 | 重置 | 清空全部组选择、keyword 与展开态，确定值全为空数组，重置后恢复全量选项 | tests/tag-picker.reset.test.ts 5 条全通过（resetSelection 保留 key/确定值全空/清空 keyword 与 expanded/恢复全量/先选后重置归零） | tests/tag-picker.reset.test.ts
+AC1-5 | 回显 | value 数组回显选中态、字符串归一化为单元素数组、丢弃未知项与 count=0、超上限按序截断、单选取第一个、回显后可继续追加 | tests/tag-picker.value.test.ts 8 条全通过；演示页「载入回显示例」后 industry 3 项 + resource 1 项 + status 1 项共 5 项高亮 | tests/tag-picker.value.test.ts、docs/evidence/04-picker-echo.png
+AC2-1 | count=0 置灰 | count=0 选项 disabled=true、渲染为不可选样式 | 「集成电路」「智慧农业」「多功能厅」「已结束」四项为灰底灰字 | docs/evidence/02-picker-collapsed.png、docs/evidence/04-picker-echo.png
+AC2-2 | count=0 点击无效 | 点击后 selection 深比较相等、changed=false、effect.type='blocked'、reason='count-zero' | tests/tag-picker.count-zero.test.ts 6 条全通过（标记禁用/返回 blocked 且选择不变/前后确定值一致/不被回显/同组其他项不受影响/未知组与未知值同样无效） | tests/tag-picker.count-zero.test.ts
+AC2-3 | count=0 不弹提示 | 点击 count=0 不产生 limit 或其它 toast、不派发 change | 断言 effect.type 为 'blocked'（非 'limit'）且 changed=false，页面无 toast 调用 | tests/tag-picker.count-zero.test.ts
+AC3-1 | tag 三种配色 | industry 蓝 #0052d9、resource 绿 #0e7a3f、status 橙 #8c5a00，各含默认/选中/可关闭三态与 small/medium 两尺寸 | 同一屏内 3 类型 × 2 尺寸 × 3 态全部按配色渲染，class 形如 tag--industry tag--small is-selected | docs/evidence/01-tag-colors.png、tests/tag-style.test.ts（4 条：类型 class/尺寸与状态叠加/未知值回落/三色前景互异）
+AC3-2 | tag-picker 收起 | 每组默认显示 2 行，超出显示「展开全部」 | 行业组裁到 2 行（5 个可见 + 第 3 行被裁），文案为「展开全部」，右侧「已选 5」 | docs/evidence/02-picker-collapsed.png
+AC3-3 | tag-picker 展开 | 点击后展示全部行，文案变「收起」，再次点击回到 2 行 | 行业组展开为 4 行 12 项，文案「收起」，展开态切换派发 expand 事件 | docs/evidence/03-picker-expanded.png
+AC3-4 | 折叠度量 | 行数>collapseRows 时 overflow=true，裁剪高度=第3行顶−第1行顶，1px 内抖动视为同行，无测量降级不折叠 | tests/tag-picker.layout.test.ts 6 条全通过（纯函数），tests/tag-picker.fold-runtime.test.ts 6 条在 node 内 mock wx.createSelectorQuery 真实跑通 measure→foldViewGroups→setData 全链路（3 行测得、收起 2 行、展开后 collapsed=false、再点回 2 行、无测量降级不折叠） | tests/tag-picker.layout.test.ts、tests/tag-picker.fold-runtime.test.ts
+AUX-1 | 类型检查 | tsc --noEmit 零输出、退出码 0 | docs/checks/typecheck.log 为 0 字节，exit code 0 | docs/checks/typecheck.log
+AUX-2 | 全量测试 | 10 suites / 63 tests 全通过、退出码 0 | Test Suites: 10 passed, 10 total；Tests: 63 passed, 63 total；Time: 1.932 s | docs/test-output.txt
+AUX-5 | 依赖锁定 | tdesign-miniprogram 精确 1.18.0（不带 ^），package-lock.json 含 integrity 哈希 | package.json dependencies.tdesign-miniprogram=1.18.0；lock 中 node_modules/tdesign-miniprogram version=1.18.0 且 integrity 存在；npm view tdesign-miniprogram version → 1.18.0（registry latest） | package.json、package-lock.json
+AUX-6 | 干净环境复现 | codeload tarball 解包新目录 → npm ci EXIT 0（282 包）→ npx jest --ci --runInBand 10 suites/63 tests 全过 → npx tsc --noEmit EXIT 0 | 见交付正文 C3 与本次复跑日志 | docs/test-output.txt
+AUX-3 | 组件契约 | wxml 内事件处理函数均存在于 index.ts、搜索复用 200ms 防抖常量、选项用 tag 渲染、底部用 TDesign 按钮、折叠用 max-height | tests/component-contract.test.ts 6 条全通过 | tests/component-contract.test.ts
+AUX-4 | 运行时无错误 | 模拟器 console error 为空 | get_simulator_console error 返回空字符串 | 本文档（2026-12-02 实测）

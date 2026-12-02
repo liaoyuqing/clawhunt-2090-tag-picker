@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "tag-picker 演示",
+  "usingComponents": {
+    "tag-picker": "../../components/tag-picker/index",
+    "tag": "../../components/tag/index"
+  }
+}

@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="head">
+    <view class="head__title">资源筛选</view>
+    <view class="head__desc">单选 / 多选上限 · 搜索防抖 200ms · 默认 2 行展开收起 · count=0 置灰</view>
+  </view>
+
+  <view class="toolbar">
+    <view class="toolbar__btn" bindtap="loadEcho">载入回显示例</view>
+    <view class="toolbar__btn toolbar__btn--ghost" bindtap="clearEcho">清空回显</view>
+  </view>
+
+  <tag-picker
+    groups="{{groups}}"
+    value="{{value}}"
+    bind:confirm="onConfirm"
+    bind:change="onChange"
+    bind:reset="onReset"
+  />
+
+  <view wx:if="{{resultJson}}" class="result">
+    <view class="result__title">confirm 事件 detail</view>
+    <text class="result__json">{{resultJson}}</text>
+  </view>
+  <view wx:if="{{changeJson}}" class="result result--muted">
+    <view class="result__title">change 事件 detail</view>
+    <text class="result__json">{{changeJson}}</text>
+  </view>
+</view>

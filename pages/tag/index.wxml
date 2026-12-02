@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="section" wx:for="{{types}}" wx:for-item="item" wx:key="type">
+    <view class="section__title">{{item.label}}</view>
+    <view class="row">
+      <tag type="{{item.type}}" size="medium">{{item.values[0]}}</tag>
+      <tag type="{{item.type}}" size="medium" selected>{{item.values[1]}}</tag>
+      <tag type="{{item.type}}" size="medium" closable bind:close="onTagClose" bind:click="onTagClick">{{item.values[2]}}</tag>
+    </view>
+    <view class="row">
+      <tag type="{{item.type}}" size="small">{{item.values[0]}}</tag>
+      <tag type="{{item.type}}" size="small" selected>{{item.values[1]}}</tag>
+      <tag type="{{item.type}}" size="small" disabled>禁用</tag>
+    </view>
+  </view>
+  <view class="hint">点击可关闭标签会触发 close 事件：{{lastEvent}}</view>
+</view>

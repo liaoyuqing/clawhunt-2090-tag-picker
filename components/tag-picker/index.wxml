@@ -1,0 +1,74 @@
+<view class="tag-picker">
+  <view wx:if="{{showSearch}}" class="tp-search">
+    <view class="tp-search__icon">
+      <view class="tp-search__icon-ring"></view>
+      <view class="tp-search__icon-handle"></view>
+    </view>
+    <input
+      class="tp-search__input"
+      value="{{keyword}}"
+      placeholder="{{searchPlaceholder}}"
+      placeholder-class="tp-search__placeholder"
+      confirm-type="search"
+      bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
+    />
+    <view wx:if="{{keyword}}" class="tp-search__clear" catchtap="onSearchClear">
+      <text class="tp-search__clear-icon">×</text>
+    </view>
+  </view>
+
+  <view class="tp-body">
+    <view class="tp-group" wx:for="{{viewGroups}}" wx:for-item="group" wx:key="key">
+      <view class="tp-group__head">
+        <text class="tp-group__title">{{group.title}}</text>
+        <text wx:if="{{group.mode === 'multiple'}}" class="tp-group__hint">多选 · 最多 {{group.max}} 个</text>
+        <text wx:else class="tp-group__hint">单选</text>
+        <text wx:if="{{group.selectedCount > 0}}" class="tp-group__picked">已选 {{group.selectedCount}}</text>
+      </view>
+
+      <view
+        class="tp-group__body {{group.collapsed ? 'is-collapsed' : ''}}"
+        style="{{group.collapsed ? 'max-height:' + group.clampHeight + 'px;' : ''}}"
+      >
+        <view
+          class="tp-option"
+          wx:for="{{group.options}}"
+          wx:for-item="option"
+          wx:key="value"
+          id="opt-{{group.key}}-{{option.value}}"
+          data-group="{{group.key}}"
+          data-value="{{option.value}}"
+          bindtap="onOptionTap"
+        >
+          <tag
+            type="{{group.type}}"
+            size="small"
+            selected="{{option.selected}}"
+            disabled="{{option.disabled}}"
+          >{{option.label}}<text wx:if="{{option.count >= 0}}" class="tp-option__count">{{option.count}}</text></tag>
+        </view>
+      </view>
+
+      <view wx:if="{{group.isEmpty}}" class="tp-group__empty">{{emptyText}}</view>
+
+      <view
+        wx:if="{{group.overflow}}"
+        class="tp-group__toggle"
+        data-group="{{group.key}}"
+        bindtap="onToggleGroup"
+      >
+        <text class="tp-group__toggle-text">{{group.collapsed ? '展开全部' : '收起'}}</text>
+        <view class="tp-group__toggle-arrow {{group.collapsed ? '' : 'is-up'}}"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showFooter}}" class="tp-footer">
+    <view class="tp-footer__summary">已选 <text class="tp-footer__count">{{totalSelected}}</text> 项</view>
+    <view class="tp-footer__actions">
+      <t-button style="display:block;width:160rpx;" size="small" variant="outline" theme="default" block bind:tap="onReset">{{resetText}}</t-button>
+      <t-button style="display:block;width:160rpx;margin-left:16rpx;" size="small" theme="primary" block bind:tap="onConfirm">{{confirmText}}</t-button>
+    </view>
+  </view>
+</view>

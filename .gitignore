@@ -1,0 +1,7 @@
+node_modules/
+miniprogram_npm/
+.DS_Store
+*.tgz
+npm-debug.log*
+.jest-out.txt
+.tsc-out.txt

@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "tag": "../tag/index",
+    "t-button": "tdesign-miniprogram/button/button"
+  }
+}

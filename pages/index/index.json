@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "tag 组件总览",
+  "usingComponents": {
+    "tag": "../../components/tag/index"
+  }
+}

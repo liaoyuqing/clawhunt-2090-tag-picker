@@ -1,0 +1,6 @@
+<view class="tag {{tagClass}}" bindtap="onTap" hover-class="{{disabled ? 'none' : 'tag--hover'}}" hover-stay-time="80">
+  <slot></slot>
+  <view wx:if="{{closable}}" class="tag__close" catchtap="onClose" aria-role="button" aria-label="移除">
+    <text class="tag__close-icon">×</text>
+  </view>
+</view>
